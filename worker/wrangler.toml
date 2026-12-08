@@ -1,0 +1,7 @@
+name = "horizon-prices"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+[vars]
+# Origins allowed to call this worker (your GitHub Pages site + local dev).
+ALLOWED_ORIGINS = "https://binwa7.github.io,http://localhost:5173"
