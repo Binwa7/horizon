@@ -1188,6 +1188,9 @@ section > .list-title {
   max-height: 100%;
   overflow: auto;
 }
+.dialog {
+  max-width: 440px;
+}
 .share-preview {
   width: min(400px, 80vw);
   height: auto;

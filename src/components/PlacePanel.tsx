@@ -6,6 +6,7 @@ import { formatDay, today } from '../lib/dates';
 import { countryName, flag, formatKm } from '../lib/format';
 import { distanceKm } from '../lib/geo';
 import { useSettings } from '../store/settings';
+import { confirmDanger } from './Dialogs';
 import { Icon } from './Icon';
 import { Segmented } from './Segmented';
 
@@ -143,8 +144,9 @@ export function PlacePanel({ place, onClose }: { place: Place; onClose: () => vo
 
         <button
           className="btn danger full"
-          onClick={() => {
-            if (confirm(`Delete ${place.name} and its ${placePhotos.length} photos?`)) {
+          onClick={async () => {
+            const n = placePhotos.length;
+            if (await confirmDanger(`Delete ${place.name}?`, `The place, its visits, notes and ${n} ${n === 1 ? 'photo' : 'photos'} will be removed from this device.`, 'Delete')) {
               void removePlace(place.id);
               onClose();
             }

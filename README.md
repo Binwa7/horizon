@@ -69,9 +69,13 @@ npm run dev
 Open http://localhost:5173.
 
 ```bash
-npm test          # unit tests (price model, filters, stats, badges, proxy logic)
-npm run build     # production build in dist/
+npm test              # unit tests (price model, filters, stats, badges, proxy logic)
+npm run build         # production build in dist/
+npm run build:artifact  # copy for embedding in a Claude artifact (dist-artifact/)
 ```
+
+The artifact build has no service worker, and it loads MapLibre from jsDelivr so every file stays small. It uses demo prices only,
+because that sandbox can't reach outside services.
 
 ## Deploy (GitHub Pages)
 

@@ -51,10 +51,31 @@ export async function parseBackup(file: Blob): Promise<{ places: Place[]; countr
   return { places: backup.places, countries: backup.countries ?? [], photos };
 }
 
-export function download(blob: Blob, filename: string) {
+type Downloads = { save(r: { filename: string; data: Blob }): Promise<unknown> };
+type ClaudeHost = { use(name: string): Promise<unknown> };
+
+/**
+ * Save a file. Inside a Claude artifact, downloads go through the host's
+ * "downloads" capability; elsewhere a normal browser download.
+ * Resolves false when the viewer declined or saving isn't possible.
+ */
+export async function download(blob: Blob, filename: string): Promise<boolean> {
+  const host = (window as unknown as { claude?: ClaudeHost }).claude;
+  if (host?.use) {
+    try {
+      const d = (await host.use('downloads')) as Downloads | null;
+      if (d) {
+        await d.save({ filename, data: blob });
+        return true;
+      }
+    } catch {
+      return false;
+    }
+  }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = filename;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  return true;
 }

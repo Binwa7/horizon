@@ -33,7 +33,7 @@ export function ShareDialog({ stats, badges, onClose }: { stats: JournalStats; b
               <Icon name="share" /> Share
             </button>
           )}
-          <button className={`btn ${canShare ? '' : 'primary'}`} disabled={!blob} onClick={() => blob && download(blob, 'my-travel-map.png')}>
+          <button className={`btn ${canShare ? '' : 'primary'}`} disabled={!blob} onClick={() => blob && void download(blob, 'my-travel-map.png')}>
             <Icon name="download" /> Download image
           </button>
           <button className="btn" onClick={onClose}>

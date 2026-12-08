@@ -1,5 +1,7 @@
 import type { StyleSpecification } from 'maplibre-gl';
 import { countriesUrl } from '../data/countries';
+import { EMBEDDED } from '../lib/env';
+import { GLYPHS_URL } from './setup';
 import type { MapStyle } from '../store/settings';
 import { MAP_COLORS, type ResolvedTheme } from './theme';
 
@@ -13,7 +15,7 @@ export function minimalStyle(theme: ResolvedTheme): StyleSpecification {
   const c = MAP_COLORS[theme];
   return {
     version: 8,
-    glyphs: new URL('fonts/{fontstack}/{range}.pbf', document.baseURI).toString().replace('%7Bfontstack%7D', '{fontstack}').replace('%7Brange%7D', '{range}'),
+    glyphs: GLYPHS_URL,
     sources: {
       countries: { type: 'geojson', data: countriesUrl(), attribution: 'Natural Earth' },
     },
@@ -26,5 +28,5 @@ export function minimalStyle(theme: ResolvedTheme): StyleSpecification {
 }
 
 export function styleFor(mapStyle: MapStyle, theme: ResolvedTheme): StyleSpecification | string {
-  return mapStyle === 'detailed' ? DETAILED_STYLE_URL : minimalStyle(theme);
+  return mapStyle === 'detailed' && !EMBEDDED ? DETAILED_STYLE_URL : minimalStyle(theme);
 }

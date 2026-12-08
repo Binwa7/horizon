@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAppData } from '../AppData';
 import { AirportSearch } from '../components/AirportSearch';
+import { ask, confirmDanger } from '../components/Dialogs';
 import { Icon } from '../components/Icon';
 import { Segmented } from '../components/Segmented';
 import { LiveProvider } from '../flights/liveProvider';
 import { download, exportJournal, parseBackup } from '../journal/backup';
 import { useJournal } from '../journal/store';
 import { today } from '../lib/dates';
+import { EMBEDDED } from '../lib/env';
 import { flag } from '../lib/format';
 import { useSettings, type MapStyle, type Projection, type Theme } from '../store/settings';
 
@@ -55,15 +57,23 @@ export function SettingsView() {
   const doExport = async () => {
     setMessage('Preparing backup…');
     const blob = await exportJournal(journal);
-    download(blob, `horizon-journal-${today()}.json`);
-    setMessage(`Backup saved: ${journal.places.length} places, ${journal.photos.length} photos.`);
+    const ok = await download(blob, `horizon-journal-${today()}.json`);
+    setMessage(ok ? `Backup saved: ${journal.places.length} places, ${journal.photos.length} photos.` : 'Backup not saved.');
   };
 
   const doImport = async (file: File | undefined) => {
     if (!file) return;
     try {
       const data = await parseBackup(file);
-      const merge = journal.places.length > 0 && confirm('Merge with your current journal? (Cancel = replace everything)');
+      let merge = false;
+      if (journal.places.length > 0) {
+        const choice = await ask('Import backup', `The backup has ${data.places.length} places. Add them to your current journal, or replace it?`, [
+          { value: 'replace', label: 'Replace', kind: 'danger' },
+          { value: 'merge', label: 'Merge', kind: 'primary' },
+        ]);
+        if (!choice) return;
+        merge = choice === 'merge';
+      }
       await journal.replaceAll(data, merge);
       setMessage(`Imported ${data.places.length} places and ${data.photos.length} photos.`);
     } catch (e) {
@@ -117,6 +127,7 @@ export function SettingsView() {
             ]}
           />
         </div>
+        {!EMBEDDED && (
         <div className="setting">
           <div>
             <strong>Map style</strong>
@@ -132,6 +143,7 @@ export function SettingsView() {
             ]}
           />
         </div>
+        )}
         <div className="setting">
           <strong>Map view</strong>
           <Segmented<Projection>
@@ -148,6 +160,14 @@ export function SettingsView() {
 
       <section className="settings-group">
         <h2>Flight prices</h2>
+        {EMBEDDED ? (
+          <p className="muted">
+            This copy runs inside Claude, which can't reach outside price services, so it shows <strong>demo prices</strong>. They're
+            realistic-looking but made up; the booking links still open real searches. For live prices, use the version hosted on GitHub
+            Pages with the proxy from <code>worker/</code>.
+          </p>
+        ) : (
+          <>
         <p className="muted">
           {s.apiUrl || envApi ? (
             <>Using live prices from your price proxy.</>
@@ -190,6 +210,8 @@ export function SettingsView() {
           </div>
           {apiStatus && <p className="small">{apiStatus}</p>}
         </div>
+          </>
+        )}
       </section>
 
       <section className="settings-group">
@@ -226,7 +248,7 @@ export function SettingsView() {
           <button
             className="btn danger"
             onClick={async () => {
-              if (confirm('Delete all places, photos and countries from this device? This cannot be undone.')) {
+              if (await confirmDanger('Delete your journal?', 'All places, photos and countries will be removed from this device. This cannot be undone.', 'Delete everything')) {
                 await journal.replaceAll({ places: [], photos: [], countries: [] }, false);
                 setMessage('Journal cleared.');
               }

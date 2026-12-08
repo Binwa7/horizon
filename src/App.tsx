@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AppDataContext, type AppDataValue } from './AppData';
+import { DialogHost } from './components/Dialogs';
 import { Icon } from './components/Icon';
 import { loadAirports } from './data/airports';
 import { countryMeta, loadCountries } from './data/countries';
@@ -43,13 +44,13 @@ export function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <a className="brand" href="#/explore" aria-label="Horizon home">
+        <a className="brand" href="#explore" aria-label="Horizon home">
           <img src="./icons/icon.svg" alt="" width={28} height={28} />
           <span>Horizon</span>
         </a>
         <nav className="tabs" aria-label="Main">
           {NAV.map((n) => (
-            <a key={n.route} href={`#/${n.route}`} className="tab" aria-current={route === n.route ? 'page' : undefined}>
+            <a key={n.route} href={`#${n.route}`} className="tab" aria-current={route === n.route ? 'page' : undefined}>
               <Icon name={n.icon} />
               <span>{n.label}</span>
             </a>
@@ -75,6 +76,7 @@ export function App() {
           </AppDataContext.Provider>
         )}
       </main>
+      <DialogHost />
     </div>
   );
 }

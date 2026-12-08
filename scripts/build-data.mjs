@@ -30,8 +30,8 @@ const COUNTRIES_URL =
   'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson';
 const FONT_BASE = 'https://raw.githubusercontent.com/openmaptiles/fonts/gh-pages/Open%20Sans%20Bold';
 // The map style asks for "Noto Sans Bold" so the same layer works with OpenFreeMap's
-// detailed styles (which serve Noto). Locally we serve Open Sans glyphs under that name.
-const FONT_LOCAL_NAME = 'Noto Sans Bold';
+// detailed styles (which serve Noto). The minimal style loads these Open Sans glyphs instead.
+// Stored as one JSON file of base64 ranges (see src/map/setup.ts), so any static host can serve it.
 const FONT_RANGES = ['0-255', '256-511', '8192-8447'];
 
 async function fetchText(url) {
@@ -174,13 +174,14 @@ async function buildCountries() {
 }
 
 async function buildFonts() {
-  const dir = out('fonts', FONT_LOCAL_NAME);
-  await mkdir(dir, { recursive: true });
+  await mkdir(out('fonts'), { recursive: true });
+  const glyphs = {};
   for (const range of FONT_RANGES) {
     const res = await fetch(`${FONT_BASE}/${range}.pbf`);
     if (!res.ok) throw new Error(`font ${range} -> HTTP ${res.status}`);
-    await writeFile(join(dir, `${range}.pbf`), Buffer.from(await res.arrayBuffer()));
+    glyphs[range] = Buffer.from(await res.arrayBuffer()).toString('base64');
   }
+  await writeFile(out('fonts', 'glyphs.json'), JSON.stringify(glyphs));
   console.log(`Fonts: ${FONT_RANGES.length} glyph ranges written`);
 }
 
